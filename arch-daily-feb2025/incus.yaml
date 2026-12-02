@@ -223,6 +223,17 @@ actions:
       rm "$archive"
       ln -s /usr/bin/zeditor /usr/local/bin/zed
 
+      (
+        staging=$(mktemp -d)
+        trap 'rm -rf -- "$staging"' EXIT
+        cd "$staging"
+        release=1.5.3-6604829099950080
+        curl -fsSL "https://storage.googleapis.com/antigravity-public/antigravity-cli/$release/linux-x64/cli_linux_x64.tar.gz" -o agy.tar.gz
+        echo '1b4850599cce73a17f94ffb422df3bf9531531b77dbddc40c1a435e0c2c16807  agy.tar.gz' | sha256sum --check
+        tar -xzf agy.tar.gz --no-same-owner antigravity
+        install -m 0755 antigravity /usr/local/bin/agy
+      )
+
       setpriv --reuid=sean --regid=sean --init-groups --reset-env -- bash -c '
       set -euo pipefail
       cd "$HOME"
@@ -240,6 +251,7 @@ actions:
       fish -c "fisher install jethrokuan/z"
       ln -s /usr/bin/pinentry-tty ~/bin/pinentry-tty
       curl -fsSL https://claude.ai/install.sh | bash
+      fish -lc "agy --version"
       ' </dev/null
   - trigger: post-files
     action: |-
