@@ -17,14 +17,24 @@ if status is-interactive
     function claude
         set -l plugin "$HOME/.local/share/zulip-mention-listener/current"
         if isatty stdin; and isatty stdout; and test -x "$plugin/bin/zulip-mention-listener"
+            set -l launch_args $argv
+            if test "$launch_args[1]" = --model; and string match -qr -- '^[^-]' "$launch_args[2]"
+                set -e launch_args[1..2]
+            else if string match -qr -- '^--model=.+' "$launch_args[1]"
+                set -e launch_args[1]
+            else if test "$launch_args[-2]" = --model; and string match -qr -- '^[^-]' "$launch_args[-1]"
+                set -e launch_args[-2..-1]
+            else if string match -qr -- '^--model=.+' "$launch_args[-1]"
+                set -e launch_args[-1]
+            end
             set -l load_plugin false
-            switch (count $argv)
+            switch (count $launch_args)
                 case 0
                     set load_plugin true
                 case 1
-                    contains -- "$argv[1]" -c --continue -r --resume; and set load_plugin true
+                    contains -- "$launch_args[1]" -c --continue -r --resume; and set load_plugin true
                 case 2
-                    if contains -- "$argv[1]" -r --resume; and not string match -q -- '-*' "$argv[2]"
+                    if contains -- "$launch_args[1]" -r --resume; and not string match -q -- '-*' "$launch_args[2]"
                         set load_plugin true
                     end
             end
