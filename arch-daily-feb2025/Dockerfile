@@ -29,6 +29,7 @@ RUN pacman -Syyu --noconfirm \
   cloud-image-utils \
   cmake \
   curl \
+  diffutils \
   dnsutils \
   docker \
   docker-buildx \
@@ -85,7 +86,12 @@ RUN groupadd sean \
  && useradd -ms /usr/bin/fish -d /home/sean -G adm,docker,wheel -g sean sean \
  && echo "sean:password" | chpasswd
 
- USER sean
+COPY --chmod=0755 setup-zulip-listener /usr/local/bin/setup-zulip-listener
+COPY zulip-listener.fish /etc/fish/conf.d/zulip-listener.fish
+
+USER sean
+
+RUN /usr/local/bin/setup-zulip-listener
 
  RUN mkdir -p ~/code/ponylang ~/code/seantallen ~/code/seantallen-org \
     ~/bin ~/pony-scratch ~/tmp \
