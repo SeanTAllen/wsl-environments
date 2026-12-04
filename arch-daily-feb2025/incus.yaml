@@ -15,6 +15,14 @@ mappings:
   architecture_map: archlinux
 
 files:
+  - generator: copy
+    source: setup-zulip-listener
+    path: /usr/local/bin/setup-zulip-listener
+    mode: "0755"
+  - generator: copy
+    source: zulip-listener.fish
+    path: /etc/fish/conf.d/zulip-listener.fish
+    mode: "0644"
   - generator: hostname
     path: /etc/hostname
     name: hostname
@@ -124,6 +132,7 @@ packages:
         - cloud-image-utils
         - cmake
         - curl
+        - diffutils
         - dnsutils
         - docker
         - docker-buildx
@@ -257,6 +266,7 @@ actions:
     action: |-
       #!/bin/sh
       set -eu
+      setpriv --reuid=sean --regid=sean --init-groups --reset-env -- /usr/local/bin/setup-zulip-listener
       sed -i 's/\r$//; /^\[community\]/,/^$/d' /etc/pacman.conf
       if mountpoint -q /etc/resolv.conf; then umount -l /etc/resolv.conf; fi
       ln -snf /run/systemd/resolve/resolv.conf /etc/resolv.conf

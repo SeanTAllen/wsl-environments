@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# != 0 || $(uname -sm) != 'Linux x86_64' ]]; then
+  echo 'Run setup-zulip-listener without arguments on x64 Linux.' >&2
+  exit 2
+fi
+
+if command -v codex >/dev/null; then
+  for tool in jq websocat setsid setpriv; do
+    if ! command -v "$tool" >/dev/null; then
+      echo "Install $tool for Codex and run setup-zulip-listener again." >&2
+      exit 1
+    fi
+  done
+fi
+
+version=0.1.1
+digest=d45aa511b84289e63b638340cbc8690ae2701cdf67b7c9f77ec8bc8e659a1cef
+root=$HOME/.local/share/zulip-mention-listener
+mkdir -p -- "$root"
+exec 9<"$root"
+flock 9
+if [[ -e $root/current && ! -L $root/current ]]; then
+  echo "Expected a symlink at $root/current." >&2
+  exit 1
+fi
+
+stage=$(mktemp -d -- "$root/.setup.XXXXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+cd -- "$stage"
+archive=zulip-mention-listener-$version-linux-x64-musl.tar.gz
+curl -qfsSL "https://github.com/SeanTAllen/zulip-mention-listener/releases/download/$version/$archive" -o "$archive"
+echo "$digest  $archive" | sha256sum --check --quiet
+tar --no-same-owner -xzf "$archive"
+./zulip-mention-listener/bin/zulip-mention-listener --help >/dev/null
+
+if [[ -e $root/$version || -L $root/$version ]]; then
+  if [[ -L $root/$version ]] || ! diff --no-dereference -qr zulip-mention-listener "$root/$version" ||
+     [[ ! -x $root/$version/bin/zulip-mention-listener || ! -x $root/$version/bin/zulip-codex ||
+        ! -x $root/$version/bin/zulip-codex-worker || ! -x $root/$version/bin/zulip-agy ]]; then
+    echo "The existing installation differs from the release: $root/$version" >&2
+    exit 1
+  fi
+else
+  mv -T -- zulip-mention-listener "$root/$version"
+fi
+ln -s -- "$version" current
+mv -Tf -- current "$root/current"
+echo "Installed Zulip mention listener $version."
