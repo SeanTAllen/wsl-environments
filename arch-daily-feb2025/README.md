@@ -24,4 +24,4 @@ incus exec pony-dolly -- setpriv --reuid=sean --regid=sean --init-groups --reset
 
 ## Start an agent
 
-Open a new interactive Fish shell in the updated environment. Start `claude`, `codex`, or `agy` as usual. For Antigravity, install the updated [personal Zulip skill](https://github.com/SeanTAllen/claude/pull/245) in that environment. The skill starts the listener when the conversation needs a bot. For an existing Codex thread, use `codex resume UUID`. The native resume picker opens without the listener.
+Open a new interactive Fish shell in the updated environment. Start `claude`, `codex`, or `agy` as usual. For Antigravity, install the updated [personal Zulip skill](https://github.com/SeanTAllen/claude/pull/245) in that environment. The skill starts the listener when the conversation needs a bot. Claude also loads the listener when you select a model with `--model` on startup or resume. For an existing Codex thread, use `codex resume UUID`. The native resume picker opens without the listener.
