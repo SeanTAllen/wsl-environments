@@ -15,8 +15,8 @@ if command -v codex >/dev/null; then
   done
 fi
 
-version=0.1.1
-digest=d45aa511b84289e63b638340cbc8690ae2701cdf67b7c9f77ec8bc8e659a1cef
+version=0.2.0
+digest=95b07bf7d1b56efbc3d782f6262146836ad6e4395eea3d285fb2feb1460ffb65
 root=$HOME/.local/share/zulip-mention-listener
 mkdir -p -- "$root"
 exec 9<"$root"
