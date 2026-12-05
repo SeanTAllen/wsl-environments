@@ -52,6 +52,11 @@ files:
     path: /etc/fish/conf.d/host-browser.fish
     mode: "0644"
   - generator: dump
+    path: /etc/sudoers.d/10-wheel
+    mode: "0440"
+    content: |
+      %wheel ALL=(ALL:ALL) PASSWD: ALL
+  - generator: dump
     path: /etc/systemd/network/eth0.network
     content: |-
       [Match]
