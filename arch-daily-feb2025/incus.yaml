@@ -223,6 +223,7 @@ actions:
       echo 'LANG=en_US.UTF-8' > /etc/locale.conf
 
       groupadd --gid 1000 sean
+      # nix-configurations/scripts/incus-setup.sh grants this UID access to /dev/kvm.
       useradd --uid 1000 --gid sean --groups adm,docker,wheel,video,render \
         --create-home --shell /usr/bin/fish sean
       install -d /var/lib/systemd/linger
