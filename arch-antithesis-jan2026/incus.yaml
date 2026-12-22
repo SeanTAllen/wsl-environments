@@ -43,6 +43,10 @@ files:
     source: ../incus/host-browser.fish
     path: /etc/fish/conf.d/host-browser.fish
     mode: "0644"
+  - generator: copy
+    source: ../incus/10-wheel
+    path: /etc/sudoers.d/10-wheel
+    mode: "0440"
   - generator: dump
     path: /etc/systemd/network/eth0.network
     content: |-
