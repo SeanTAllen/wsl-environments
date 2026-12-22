@@ -6,8 +6,8 @@ if [[ $# != 0 || $(uname -sm) != 'Linux x86_64' ]]; then
   exit 2
 fi
 
-version=0.2.0
-digest=95b07bf7d1b56efbc3d782f6262146836ad6e4395eea3d285fb2feb1460ffb65
+version=0.3.1
+digest=a11d0dd9775a1e3b6e4beb818cd53d9430675287c8c78117ab9d234ea7a35104
 root=$HOME/.local/share/zulip-mention-listener
 mkdir -p -- "$root"
 exec 9<"$root"
